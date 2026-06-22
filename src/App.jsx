@@ -570,15 +570,17 @@ function ImprovedPreview({ preview }) {
 }
 
 function ScreenshotPreview({ eyebrow, label, src, onOpen }) {
+  const screenshotSrc = resolveAssetUrl(src);
+
   return (
     <div className={panelClass}>
       <SectionHeading title={eyebrow} meta={label} />
       <button
         className="group relative mt-4 h-[280px] w-full overflow-hidden rounded-lg border border-white/10 bg-black text-left outline-none transition hover:border-white/25 focus-visible:ring-4 focus-visible:ring-white/15 sm:h-[340px] xl:h-[380px]"
         type="button"
-        onClick={() => onOpen(label, src)}
+        onClick={() => onOpen(label, screenshotSrc)}
       >
-        <img className="block h-auto w-full" src={src} alt={`${label} website screenshot preview`} />
+        <img className="block h-auto w-full" src={screenshotSrc} alt={`${label} website screenshot preview`} />
         <span className="absolute bottom-3 right-3 rounded-full border border-white/10 bg-black/85 px-3 py-2 text-xs font-bold text-white shadow-lg transition group-hover:bg-white group-hover:text-black">
           Open full capture
         </span>
@@ -626,6 +628,24 @@ async function apiRequest(path, options = {}) {
   }
 
   return data;
+}
+
+function resolveAssetUrl(value) {
+  if (!value) {
+    return "";
+  }
+
+  try {
+    const assetUrl = new URL(value);
+
+    if ((assetUrl.hostname === "localhost" || assetUrl.hostname === "127.0.0.1") && assetUrl.pathname.startsWith("/screenshots/")) {
+      return `${API_BASE_URL}${assetUrl.pathname}`;
+    }
+
+    return value;
+  } catch {
+    return value.startsWith("/") ? `${API_BASE_URL}${value}` : value;
+  }
 }
 
 function getHostname(url) {
